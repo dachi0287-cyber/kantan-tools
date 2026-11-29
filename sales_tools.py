@@ -110,3 +110,30 @@ SALES_FAQ.update({
 "ltv":[("LTVとは何ですか？","1人の顧客が取引期間全体で生み出す売上や利益の合計です。顧客生涯価値とも呼ばれます。"),("獲得コストはどう数えますか？","広告費や営業の人件費など、新規顧客を獲得するためにかかった費用を、獲得した顧客数で割った値です。"),("3倍という目安は絶対ですか？","いいえ。一般によく言われる目安で、業種や事業の段階によって適切な水準は異なります。")],
 "nouki-gyakusan":[("営業日はどう数えますか？","土曜・日曜を除いた日数です。納期日当日は数えず、その前の日から数えます。"),("祝日は考慮されますか？","いいえ。祝日や会社の休業日は含まれません。必要に応じて、余裕を持った日数を入力してください。")],
 })
+
+SALES += [
+ dict(slug="neage", title="値上げ後の許容販売減少率の計算", desc="値上げしても粗利を維持するために、販売数がどこまで減ってよいかを計算。",
+  body='<label>現在の販売単価(円)<input id="p" type="number" value="1000"></label><label>1個あたりの原価・変動費(円)<input id="c" type="number" value="600"></label><label>値上げ率(%)<input id="r" type="number" value="10"></label><div class="res" id="r2"></div>',
+  js=F+'''function f(){const p=+$("p").value,c=+$("c").value,r=+$("r").value/100;const np=p*(1+r);const o=p-c,n=np-c;
+$("r2").innerHTML=n>0&&o>0?`新しい単価: <b>${f$(np)}円</b><br>粗利を維持できる販売数の下限: 現在の<b>${(o/n*100).toFixed(1)}%</b><br>許容できる販売数の減少: <b>${((1-o/n)*100).toFixed(1)}%</b>まで`:"単価が原価を上回るように入力してください"}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="値上げ後に販売数が減っても、粗利の合計が変わらない水準を計算します。実際の需要の変化は商品や市場で異なるため、あくまで判断の目安としてお使いください。"),
+ dict(slug="gensen", title="報酬の源泉徴収税額の計算(目安)", desc="報酬額から源泉徴収税額(10.21%・20.42%)と差引支払額を計算。請求書の確認に。",
+  body='<label>報酬額(税抜・円)<input id="a" type="number" value="300000"></label><label>消費税率<select id="x"><option value="10">10%</option><option value="8">8%</option><option value="0">なし</option></select></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const a=+$("a").value,x=+$("x").value/100;
+const g=a<=1000000?Math.floor(a*0.1021):Math.floor(1000000*0.1021+(a-1000000)*0.2042);const tax=Math.floor(a*x);
+$("r").innerHTML=`源泉徴収税額: <b>${f$(g)}円</b><br>請求額(税込): ${f$(a+tax)}円<br>差引支払額: <b>${f$(a+tax-g)}円</b>`}
+document.querySelectorAll("input,select").forEach(e=>e.oninput=f);f();''',
+  text="報酬の源泉徴収の目安を計算します。税率は、1回の支払が100万円以下の部分が10.21%、超える部分が20.42%(復興特別所得税を含む)として計算しています。消費税が請求書で区分されている場合は、報酬本体のみが対象です。対象となる報酬の種類や正式な取り扱いは、国税庁の案内や税理士にご確認ください。"),
+ dict(slug="hiwari", title="日割り計算", desc="月額料金と利用日数から日割り金額を計算。月の途中の契約・解約の見積に。",
+  body='<label>月額料金(円)<input id="m" type="number" value="30000"></label><label>その月の日数<input id="d" type="number" value="30"></label><label>利用日数<input id="u" type="number" value="12"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const m=+$("m").value,d=+$("d").value,u=+$("u").value;
+$("r").innerHTML=d>0?`日割り金額: <b>${f$(m*u/d)}円</b><br>1日あたり: ${f$(m/d)}円`:"月の日数を入力"}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="月の途中で契約・解約する場合の金額を、月額÷その月の日数×利用日数で計算します。端数は四捨五入です。契約によって計算方法(30日固定など)が異なる場合があります。"),
+]
+SALES_FAQ.update({
+"neage":[("計算の考え方は？","値上げ後の1個あたり粗利で、現在の粗利の合計を割ります。それで求めた販売数が、粗利を維持できる最低ラインです。"),("需要が減る度合いも分かりますか？","いいえ。実際にどれだけ売れ行きが変わるかは、商品や競合の状況で異なります。")],
+"gensen":[("源泉徴収の対象になる報酬とは？","原稿料、講演料、デザイン料など、所得税法で定められた報酬が対象です。対象かどうかは個別に確認してください。"),("消費税はどう扱いますか？","請求書で報酬と消費税が区分されていれば、報酬本体のみが対象になります。本ツールはその前提です。"),("正式な金額として使えますか？","目安です。実際の処理は国税庁の案内や税理士にご確認ください。")],
+"hiwari":[("日割りの計算方法は決まっていますか？","契約ごとに異なります。その月の実日数で割る方法のほか、30日固定で割る方法もあります。"),("端数はどう処理しますか？","本ツールは四捨五入です。契約書や社内ルールに従ってください。")],
+})
