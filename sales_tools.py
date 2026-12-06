@@ -137,3 +137,33 @@ SALES_FAQ.update({
 "gensen":[("源泉徴収の対象になる報酬とは？","原稿料、講演料、デザイン料など、所得税法で定められた報酬が対象です。対象かどうかは個別に確認してください。"),("消費税はどう扱いますか？","請求書で報酬と消費税が区分されていれば、報酬本体のみが対象になります。本ツールはその前提です。"),("正式な金額として使えますか？","目安です。実際の処理は国税庁の案内や税理士にご確認ください。")],
 "hiwari":[("日割りの計算方法は決まっていますか？","契約ごとに異なります。その月の実日数で割る方法のほか、30日固定で割る方法もあります。"),("端数はどう処理しますか？","本ツールは四捨五入です。契約書や社内ルールに従ってください。")],
 })
+
+SALES += [
+ dict(slug="chakuchi", title="月末の売上着地見込み計算", desc="月の途中の売上と経過営業日から、月末の着地見込みと目標との差を予測。",
+  body='<label>現在までの売上(円)<input id="n" type="number" value="1500000"></label><label>経過した営業日数<input id="e" type="number" value="9"></label><label>その月の営業日数(合計)<input id="t" type="number" value="20"></label><label>月間目標(円)<input id="g" type="number" value="3500000"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const n=+$("n").value,e=+$("e").value,t=+$("t").value,g=+$("g").value;
+if(!(e>0&&t>=e)){$("r").textContent="営業日数を確認してください";return}
+const pace=n/e,fc=pace*t;
+$("r").innerHTML=`1営業日あたり: ${f$(pace)}円<br>着地見込み: <b>${f$(fc)}円</b><br>目標との差: <b>${fc>=g?"+":"-"}${f$(Math.abs(fc-g))}円</b>(達成見込み ${g?(fc/g*100).toFixed(1):0}%)`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="現在のペースが月末まで続いた場合の売上を予測します。月末に売上が集中する業種では、実際の着地と差が出ることがあります。目標との差は、追加で必要な売上の目安として使えます。"),
+ dict(slug="churn", title="解約率と平均継続期間の計算", desc="月間解約率から平均継続期間と、解約を減らした場合の効果を計算。",
+  body='<label>月初の顧客数<input id="s" type="number" value="200"></label><label>当月の解約数<input id="c" type="number" value="6"></label><label>月額単価(円)<input id="p" type="number" value="5000"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const s=+$("s").value,c=+$("c").value,p=+$("p").value;
+if(!(s>0&&c>0)){$("r").textContent="顧客数・解約数は0より大きい値を入力";return}
+const r=c/s;
+$("r").innerHTML=`月間解約率: <b>${(r*100).toFixed(2)}%</b><br>平均継続期間: <b>${(1/r).toFixed(1)}か月</b><br>1顧客あたりの売上総額(目安): <b>${f$(p/r)}円</b><br>年間の継続率(目安): ${(Math.pow(1-r,12)*100).toFixed(1)}%`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="サブスクリプションや保守契約など、継続課金型の事業で使う指標です。平均継続期間は、解約率が一定と仮定した場合の目安で、実際の分布とは異なる場合があります。"),
+ dict(slug="tesuryo", title="販売手数料の手取り・必要売価の計算", desc="プラットフォーム手数料率から、手取り額と、手取りを確保するための売価を計算。",
+  body='<label>売価(円)<input id="p" type="number" value="3000"></label><label>手数料率(%)<input id="r" type="number" value="22"></label><label>手取りの希望額(円)<input id="w" type="number" value="3000"></label><div class="res" id="o"></div>',
+  js=F+'''function f(){const p=+$("p").value,r=+$("r").value/100,w=+$("w").value;
+$("o").innerHTML=r<1?`手数料: <b>${f$(p*r)}円</b><br>手取り額: <b>${f$(p*(1-r))}円</b><br>手取り${f$(w)}円にするための売価: <b>${f$(w/(1-r))}円</b>`:"手数料率を確認"}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="フリマ、スキルマーケット、ECモールなどの販売手数料を差し引いた手取りを計算します。手数料率は各サービスの最新の規約を確認して入力してください。決済手数料や消費税の扱いは、サービスにより異なります。"),
+]
+SALES_FAQ.update({
+"chakuchi":[("着地見込みの計算方法は？","現在の1営業日あたりの売上に、その月の営業日数をかけた値です。ペースが一定という仮定の目安です。"),("月末に売上が集中する場合は？","月前半のペースだと過小になるため、過去の月の推移も併せて確認してください。")],
+"churn":[("解約率とは？","月初の顧客数のうち、その月に解約した割合です。"),("平均継続期間の求め方は？","1÷月間解約率です。解約率が2%なら、平均で50か月続く計算になります。")],
+"tesuryo":[("手数料率はどこで確認しますか？","各サービスの料金ページや規約に記載があります。変更されることがあるため、最新の情報を確認してください。"),("手取りを確保する売価の求め方は？","希望手取り額÷(1−手数料率)で計算します。")],
+})
