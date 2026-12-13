@@ -167,3 +167,32 @@ SALES_FAQ.update({
 "churn":[("解約率とは？","月初の顧客数のうち、その月に解約した割合です。"),("平均継続期間の求め方は？","1÷月間解約率です。解約率が2%なら、平均で50か月続く計算になります。")],
 "tesuryo":[("手数料率はどこで確認しますか？","各サービスの料金ページや規約に記載があります。変更されることがあるため、最新の情報を確認してください。"),("手取りを確保する売価の求め方は？","希望手取り額÷(1−手数料率)で計算します。")],
 })
+
+SALES += [
+ dict(slug="nebiki-jogen", title="値引き上限の計算(最低粗利率を守る)", desc="定価・原価・最低粗利率から、値引きできる上限額と上限率を計算。",
+  body='<label>定価(円)<input id="p" type="number" value="100000"></label><label>原価(円)<input id="c" type="number" value="60000"></label><label>守りたい最低粗利率(%)<input id="g" type="number" value="25"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const p=+$("p").value,c=+$("c").value,g=+$("g").value/100;
+if(g>=1){$("r").textContent="粗利率は100%未満で入力";return}
+const floor=c/(1-g),d=p-floor;
+$("r").innerHTML=d>0?`値引き後の最低売価: <b>${f$(floor)}円</b><br>値引き上限額: <b>${f$(d)}円</b><br>値引き上限率: <b>${(d/p*100).toFixed(1)}%</b>`:`<b>定価のままでも粗利率${(g*100).toFixed(0)}%を下回ります</b>(最低売価 ${f$(floor)}円)`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="商談で値引きを求められたときの、守るべきラインを計算します。最低粗利率は、社内の基準や、事業の固定費をまかなえる水準をもとに決めてください。"),
+ dict(slug="nengaku", title="年額プランの割引率・月額換算の計算", desc="月額料金と年額料金から、年額プランの割引率と実質月額を計算。",
+  body='<label>月額プランの料金(円)<input id="m" type="number" value="3000"></label><label>年額プランの料金(円)<input id="y" type="number" value="30000"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const m=+$("m").value,y=+$("y").value;const full=m*12;
+$("r").innerHTML=full>0?`月額プランの年間合計: ${f$(full)}円<br>年額プランの実質月額: <b>${f$(y/12)}円</b><br>割引額: <b>${f$(full-y)}円</b>(<b>${((full-y)/full*100).toFixed(1)}%</b>引き)<br>無料になる月数の目安: <b>${m>0?((full-y)/m).toFixed(1):0}か月分</b>`:"月額を入力"}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="サブスクリプションの年額プランを設定する際の、割引率の確認に使えます。年額払いは解約率の低下や資金繰りの面で利点がありますが、割引の水準は事業ごとに検討してください。"),
+ dict(slug="shodan-value", title="1商談・1架電あたりの期待値の計算", desc="平均受注単価と成約率から、1商談・1アポ・1架電あたりの期待売上を計算。",
+  body='<label>平均受注単価(円)<input id="u" type="number" value="300000"></label><label>商談→受注の成約率(%)<input id="c" type="number" value="25"></label><label>架電→アポの獲得率(%)<input id="a" type="number" value="3"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const u=+$("u").value,c=+$("c").value/100,a=+$("a").value/100;
+const s=u*c;
+$("r").innerHTML=`1商談あたりの期待売上: <b>${f$(s)}円</b><br>1アポあたりの期待売上: <b>${f$(s)}円</b><br>1架電あたりの期待売上: <b>${f$(s*a)}円</b>`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="営業活動1件あたりの平均的な価値を計算します。営業コストや、外注の営業代行の費用が妥当かを判断する目安になります。実績の平均値が安定している場合に有効です。"),
+]
+SALES_FAQ.update({
+"nebiki-jogen":[("値引き上限はどう求めますか？","原価÷(1−最低粗利率)を最低売価とし、定価との差を値引き上限とします。"),("最低粗利率はどう決めますか？","固定費をまかない、利益が残る水準で、社内の基準があればそれに従います。")],
+"nengaku":[("年額プランの割引はどのくらいが一般的ですか？","事業や業界で異なります。月額の2〜3か月分を割り引く例が見られますが、一律ではありません。"),("解約や返金の扱いは？","本ツールでは扱いません。契約や規約で別途ご確認ください。")],
+"shodan-value":[("期待売上とは？","平均受注単価に成約率をかけた、1件あたりの平均的な売上の見込みです。1件ごとの実際の売上ではありません。"),("営業代行の費用の判断に使えますか？","1架電や1アポの期待売上と、費用を比べる目安になります。実績の数が少ない場合は、誤差が大きくなります。")],
+})
