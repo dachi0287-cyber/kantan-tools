@@ -196,3 +196,32 @@ SALES_FAQ.update({
 "nengaku":[("年額プランの割引はどのくらいが一般的ですか？","事業や業界で異なります。月額の2〜3か月分を割り引く例が見られますが、一律ではありません。"),("解約や返金の扱いは？","本ツールでは扱いません。契約や規約で別途ご確認ください。")],
 "shodan-value":[("期待売上とは？","平均受注単価に成約率をかけた、1件あたりの平均的な売上の見込みです。1件ごとの実際の売上ではありません。"),("営業代行の費用の判断に使えますか？","1架電や1アポの期待売上と、費用を比べる目安になります。実績の数が少ない場合は、誤差が大きくなります。")],
 })
+
+SALES += [
+ dict(slug="buai", title="歩合・インセンティブ報酬の計算", desc="基本給・売上・歩合率から総支給額の目安を計算。ノルマ超過分だけ高い率を適用する形にも対応。",
+  body='<label>基本給(円)<input id="b" type="number" value="250000"></label><label>月間売上(円)<input id="s" type="number" value="4000000"></label><label>歩合率(%)<input id="r" type="number" value="3"></label><label>ノルマ(円・これを超えた分に高い率)<input id="q" type="number" value="3000000"></label><label>ノルマ超過分の歩合率(%)<input id="h" type="number" value="5"></label><div class="res" id="o"></div>',
+  js=F+'''function f(){const b=+$("b").value,s=+$("s").value,r=+$("r").value/100,q=+$("q").value,h=+$("h").value/100;
+const base=Math.min(s,q)*r,over=Math.max(s-q,0)*h;
+$("o").innerHTML=`ノルマ内の歩合: ${f$(base)}円<br>ノルマ超過分の歩合: ${f$(over)}円<br>歩合の合計: <b>${f$(base+over)}円</b><br>総支給額(額面・目安): <b>${f$(b+base+over)}円</b>`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="営業職の報酬制度を試算するツールです。ノルマの範囲内と超過分で歩合率を分けた設計を例にしています。実際の制度や、社会保険料・税金を引いた手取りは、会社の規程や専門家にご確認ください。"),
+ dict(slug="kakeritsu", title="掛け率・卸価格(上代・下代)の計算", desc="上代(定価)と掛け率から下代(卸価格)を、また下代と上代から掛け率を計算。",
+  body='<label>上代・定価(円)<input id="u" type="number" value="10000"></label><label>掛け率(%)<input id="k" type="number" value="60"></label><label>下代・仕入れ値から掛け率を逆算(円)<input id="d" type="number" value="6500"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const u=+$("u").value,k=+$("k").value/100,d=+$("d").value;
+$("r").innerHTML=`掛け率${(k*100).toFixed(0)}%の下代: <b>${f$(u*k)}円</b>(粗利 ${f$(u*(1-k))}円)<br>下代${f$(d)}円の掛け率: <b>${u?(d/u*100).toFixed(1):0}%</b>`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="卸売や小売の価格設定で使う掛け率を計算します。上代に掛け率をかけたものが下代で、掛け率が低いほど売り手の仕入れ値が下がり、粗利が増えます。"),
+ dict(slug="kyakusu", title="売上目標に必要な客数・客単価の逆算", desc="売上=客数×客単価×来店頻度の関係から、目標に必要な客数や客単価を逆算。",
+  body='<label>月間売上目標(円)<input id="t" type="number" value="1500000"></label><label>客単価(円)<input id="u" type="number" value="3000"></label><label>1人あたりの月間利用回数<input id="n" type="number" value="1.5"></label><label>現在の客数(人)<input id="c" type="number" value="250"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const t=+$("t").value,u=+$("u").value,n=+$("n").value,c=+$("c").value;
+if(!(u>0&&n>0)){$("r").textContent="客単価・利用回数は0より大きい値を入力";return}
+const need=Math.ceil(t/(u*n));
+$("r").innerHTML=`必要な客数: <b>${need.toLocaleString()}人</b><br>現在の客数との差: <b>${need-c>0?"+":""}${(need-c).toLocaleString()}人</b><br>現在の客数のままなら、必要な客単価: <b>${c>0?f$(t/(c*n)):"-"}円</b>`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="売上を客数・客単価・利用回数に分解して、どこを伸ばすかを考えるためのツールです。店舗や定期サービスの売上計画に使えます。新規客の獲得か客単価の向上かの判断材料にしてください。"),
+]
+SALES_FAQ.update({
+"buai":[("歩合の仕組みはこの形だけですか？","いいえ。完全歩合や固定のみなど様々です。このツールは、ノルマの前後で率を分ける例を試算するものです。"),("手取りも分かりますか？","いいえ。額面の目安のみです。社会保険料や税金は含まれません。")],
+"kakeritsu":[("上代と下代とは？","上代は店頭で売る定価、下代は卸や仕入れの価格です。掛け率は、上代に対する下代の割合です。"),("掛け率の相場は？","商品や業界によって大きく異なります。取引先との交渉や契約で決まります。")],
+"kyakusu":[("客単価とは？","1回の購入で、1人のお客さまが払う平均金額です。売上を客数で割って求めます。"),("客数と客単価のどちらを伸ばすべきですか？","新規集客のコストと、単価を上げる施策のしやすさを比べて判断します。本ツールで両方の必要水準を見比べられます。")],
+})
