@@ -225,3 +225,37 @@ SALES_FAQ.update({
 "kakeritsu":[("上代と下代とは？","上代は店頭で売る定価、下代は卸や仕入れの価格です。掛け率は、上代に対する下代の割合です。"),("掛け率の相場は？","商品や業界によって大きく異なります。取引先との交渉や契約で決まります。")],
 "kyakusu":[("客単価とは？","1回の購入で、1人のお客さまが払う平均金額です。売上を客数で割って求めます。"),("客数と客単価のどちらを伸ばすべきですか？","新規集客のコストと、単価を上げる施策のしやすさを比べて判断します。本ツールで両方の必要水準を見比べられます。")],
 })
+
+SALES += [
+ dict(slug="seicho", title="前年比・年平均成長率(CAGR)の計算", desc="前年と今年の売上から前年比を、複数年の売上から年平均成長率(CAGR)を計算。",
+  body='<label>前年の売上(円)<input id="a" type="number" value="12000000"></label><label>今年の売上(円)<input id="b" type="number" value="14400000"></label><label>数年前の売上(円)<input id="s" type="number" value="8000000"></label><label>今年までの年数<input id="y" type="number" value="3"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const a=+$("a").value,b=+$("b").value,s=+$("s").value,y=+$("y").value;
+const yoy=a>0?(b-a)/a*100:NaN,cagr=s>0&&y>0?(Math.pow(b/s,1/y)-1)*100:NaN;
+$("r").innerHTML=`前年比: <b>${isNaN(yoy)?"-":(yoy>=0?"+":"")+yoy.toFixed(1)+"%"}</b>(増減額 ${f$(b-a)}円)<br>${y}年間の年平均成長率(CAGR): <b>${isNaN(cagr)?"-":(cagr>=0?"+":"")+cagr.toFixed(1)+"%"}</b>`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="売上や顧客数の伸びを、前年比と年平均成長率で見ます。年平均成長率は、複数年の変化を1年あたりに均した値で、年ごとの波が大きい場合は、実態とずれることがあります。"),
+ dict(slug="keiyaku-kigen", title="契約満了日・更新期限の計算", desc="契約開始日と契約期間(月数)から満了日と、更新連絡の期限日を計算。",
+  body='<label>契約開始日<input id="a" type="date"></label><label>契約期間(か月)<input id="n" type="number" value="12"></label><label>更新連絡は満了の何日前までか<input id="d" type="number" value="30"></label><div class="res" id="r"></div>',
+  js='''$("a").value=new Date().toISOString().slice(0,10);
+const W=["日","月","火","水","木","金","土"];const fmt=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${W[d.getDay()]})`;
+function f(){const s=new Date($("a").value),n=+$("n").value,dd=+$("d").value;if(isNaN(s)||!(n>=1)){$("r").textContent="入力を確認";return}
+const tm=s.getMonth()+n,ty=s.getFullYear()+Math.floor(tm/12),mo=((tm%12)+12)%12;const last=new Date(ty,mo+1,0).getDate();
+const end=new Date(ty,mo,Math.min(s.getDate(),last));end.setDate(end.getDate()-1);
+const notice=new Date(end);notice.setDate(notice.getDate()-dd);
+$("r").innerHTML=`満了日: <b>${fmt(end)}</b><br>更新連絡の期限: <b>${fmt(notice)}</b><br><small>※開始日の応当日の前日を満了日としています。契約書の定めが優先されます。</small>`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="契約の満了日と、更新の連絡をいつまでにすべきかを確認できます。「開始日の1年後の前日」を満了日とする一般的な数え方で計算しています。実際の期間は、契約書の定めを必ず確認してください。"),
+ dict(slug="hitsuyo-uriage", title="目標利益に必要な売上高の計算", desc="固定費・変動費率・目標利益から、達成に必要な売上高を計算。",
+  body='<label>固定費(円/月)<input id="f" type="number" value="800000"></label><label>変動費率(%)<input id="v" type="number" value="40"></label><label>目標利益(円/月)<input id="p" type="number" value="400000"></label><div class="res" id="r"></div>',
+  js=F+'''function f(){const fx=+$("f").value,v=+$("v").value/100,p=+$("p").value;
+if(v>=1){$("r").textContent="変動費率は100%未満で入力";return}
+const rev=(fx+p)/(1-v);
+$("r").innerHTML=`必要な売上高: <b>${f$(rev)}円</b><br>損益分岐点の売上高: ${f$(fx/(1-v))}円<br>限界利益率: ${((1-v)*100).toFixed(1)}%`}
+document.querySelectorAll("input").forEach(e=>e.oninput=f);f();''',
+  text="固定費と変動費率が分かっているときに、希望する利益を出すために必要な売上を逆算します。損益分岐点は利益ゼロの売上、ここでは目標利益を加えた売上を求めています。"),
+]
+SALES_FAQ.update({
+"seicho":[("前年比の計算式は？","(今年−前年)÷前年×100です。マイナスなら減少です。"),("CAGRとは？","複数年にわたる成長を、毎年同じ率で伸びたと仮定した場合の、1年あたりの成長率です。"),("年数の数え方は？","最初の年から今年までの、間隔の年数です。3年前の売上と今年なら、3年です。")],
+"keiyaku-kigen":[("満了日の数え方は？","開始日から契約期間のあと、その応当日の前日までとしています。例: 4月1日から12か月なら、翌年3月31日です。"),("月末開始の場合は？","応当日がない月は、その月の末日に合わせます。")],
+"hitsuyo-uriage":[("変動費率とは？","売上に対する変動費(仕入れ・外注費など)の割合です。"),("損益分岐点との違いは？","損益分岐点は利益ゼロの売上です。本ツールは、さらに目標利益を出すための売上を求めます。")],
+})
